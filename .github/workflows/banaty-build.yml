@@ -1,5 +1,5 @@
 
-name: Build Banaty 1.0 APK
+name: Build Banaty 1.1 APK
 
 on:
   workflow_dispatch:
@@ -28,21 +28,20 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Extract Banaty source
+      - name: Extract Banaty 1.1 source
         run: |
-          mkdir -p source-banaty
-          unzip -q "Banaty-v1.0-source.zip" -d source-banaty
+          mkdir -p source-banaty-v1.1
+          unzip -q "Banaty-v1.1-source.zip" -d source-banaty-v1.1
 
       - name: Build Banaty APK
         run: |
           gradle --no-daemon \
-            -p source-banaty/MyProgress-Android-Cloud-Build/MyProgress \
+            -p source-banaty-v1.1/MyProgress-Android-Cloud-Build/MyProgress \
             assembleDebug --stacktrace
 
       - name: Upload Banaty APK
         uses: actions/upload-artifact@v4
         with:
-          name: Banaty-v1.0-APK
-          path: source-banaty/MyProgress-Android-Cloud-Build/MyProgress/app/build/outputs/apk/debug/app-debug.apk
+          name: Banaty-v1.1-APK
+          path: source-banaty-v1.1/MyProgress-Android-Cloud-Build/MyProgress/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-
