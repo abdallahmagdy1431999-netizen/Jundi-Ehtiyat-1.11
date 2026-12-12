@@ -27,36 +27,41 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-
-      - name: Prepare source
+      - name: Download Gradle 8.9
         run: |
-          mkdir -p source-v1.4
+          wget -q https://services.gradle.org/distributions/gradle-8.9-bin.zip
+          unzip -q gradle-8.9-bin.zip -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/gradle-8.9/bin" >> "$GITHUB_PATH"
+
+      - name: Extract source
+        run: |
           unzip -q Banaty-v1.4-source.zip -d source-v1.4
 
       - name: Locate project
         run: |
           PROJECT_DIR="source-v1.4/MyProgress-Android-Cloud-Build/MyProgress"
-          test -f "$PROJECT_DIR/gradlew"
+
+          if [ ! -f "$PROJECT_DIR/app/build.gradle.kts" ]; then
+            echo "Project files not found"
+            find source-v1.4 -name build.gradle.kts
+            exit 1
+          fi
+
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Build APK
         run: |
-          chmod +x "$PROJECT_DIR/gradlew"
           cd "$PROJECT_DIR"
-          ./gradlew clean assembleDebug --stacktrace
+          gradle clean assembleDebug --stacktrace
 
-      - name: Verify version
+      - name: Verify APK
         run: |
-          grep -n 'versionName\|versionCode' "$PROJECT_DIR/app/build.gradle.kts"
+          ls -lh "$PROJECT_DIR"/app/build/outputs/apk/debug/*.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Banaty-v1.4-APK
-          path: source-v1.4/MyProgress-Android-Cloud-Build/MyProgress/app/build/outputs/apk/debug/app-debug.apk
+          path: source-v1.4/MyProgress-Android-Cloud-Build/MyProgress/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30
