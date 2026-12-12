@@ -7,7 +7,7 @@ on:
     branches:
       - main
     paths:
-      - 'source-v1.4/**'
+      - 'Banaty-v1.4-source.zip'
       - '.github/workflows/banati-build.yml'
 
 permissions:
@@ -30,6 +30,13 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Check source ZIP
+        run: |
+          if [ ! -f "Banaty-v1.4-source.zip" ]; then
+            echo "Source ZIP not found in repository root"
+            exit 1
+          fi
+
       - name: Prepare source
         run: |
           mkdir -p source-v1.4
@@ -38,11 +45,13 @@ jobs:
       - name: Locate project
         run: |
           PROJECT_DIR="source-v1.4/MyProgress-Android-Cloud-Build/MyProgress"
+
           if [ ! -f "$PROJECT_DIR/gradlew" ]; then
             echo "Project folder or gradlew not found"
-            find source-v1.4 -maxdepth 5 -name gradlew
+            find source-v1.4 -maxdepth 6 -name gradlew
             exit 1
           fi
+
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Grant execute permission
@@ -51,7 +60,11 @@ jobs:
       - name: Build Debug APK
         run: |
           cd "$PROJECT_DIR"
-          ./gradlew assembleDebug --stacktrace
+          ./gradlew clean assembleDebug --stacktrace
+
+      - name: Verify APK
+        run: |
+          ls -lh "$PROJECT_DIR"/app/build/outputs/apk/debug/*.apk
 
       - name: Rename APK
         run: |
