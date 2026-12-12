@@ -8,7 +8,7 @@ on:
       - main
     paths:
       - 'Banaty-v1.4-source.zip'
-      - '.github/workflows/banati-build.yml'
+      - '.github/workflows/banaty-build.yml'
 
 permissions:
   contents: read
@@ -29,13 +29,8 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
-
-      - name: Check source ZIP
-        run: |
-          if [ ! -f "Banaty-v1.4-source.zip" ]; then
-            echo "Source ZIP not found in repository root"
-            exit 1
-          fi
+        with:
+          gradle-version: '8.9'
 
       - name: Prepare source
         run: |
@@ -45,37 +40,23 @@ jobs:
       - name: Locate project
         run: |
           PROJECT_DIR="source-v1.4/MyProgress-Android-Cloud-Build/MyProgress"
-
-          if [ ! -f "$PROJECT_DIR/gradlew" ]; then
-            echo "Project folder or gradlew not found"
-            find source-v1.4 -maxdepth 6 -name gradlew
-            exit 1
-          fi
-
+          test -f "$PROJECT_DIR/gradlew"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
-      - name: Grant execute permission
-        run: chmod +x "$PROJECT_DIR/gradlew"
-
-      - name: Build Debug APK
+      - name: Build APK
         run: |
+          chmod +x "$PROJECT_DIR/gradlew"
           cd "$PROJECT_DIR"
           ./gradlew clean assembleDebug --stacktrace
 
-      - name: Verify APK
+      - name: Verify version
         run: |
-          ls -lh "$PROJECT_DIR"/app/build/outputs/apk/debug/*.apk
-
-      - name: Rename APK
-        run: |
-          mkdir -p release
-          cp "$PROJECT_DIR"/app/build/outputs/apk/debug/*.apk \
-            release/Banaty-v1.4.apk
+          grep -n 'versionName\|versionCode' "$PROJECT_DIR/app/build.gradle.kts"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Banaty-v1.4-APK
-          path: release/Banaty-v1.4.apk
+          path: source-v1.4/MyProgress-Android-Cloud-Build/MyProgress/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
