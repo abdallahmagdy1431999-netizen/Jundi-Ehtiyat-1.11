@@ -1,4 +1,4 @@
-name: Build Banaty APK v1.9
+name: Build Banaty APK v2.0
 
 on:
   workflow_dispatch:
@@ -6,8 +6,8 @@ on:
     branches:
       - main
     paths:
-      - "Banaty-v1.9-source.zip"
-      - ".github/workflows/banaty-build.yml"
+      - 'Banaty-v2.0-source.zip'
+      - '.github/workflows/banaty-build.yml'
 
 permissions:
   contents: read
@@ -24,7 +24,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: '17'
 
       - name: Download Gradle 8.9
         run: |
@@ -34,23 +34,26 @@ jobs:
 
       - name: Check source ZIP
         run: |
-          test -f Banaty-v1.9-source.zip
+          test -f Banaty-v2.0-source.zip
           echo "Source ZIP found successfully"
 
       - name: Extract source
         run: |
-          mkdir -p source-v1.9
-          unzip -q Banaty-v1.9-source.zip -d source-v1.9
+          mkdir -p source-v2.0
+          unzip -q Banaty-v2.0-source.zip -d source-v2.0
 
       - name: Locate project
         run: |
-          PROJECT_DIR="source-v1.9/MyProgress-Android-Cloud-Build/MyProgress"
-          if [ ! -f "$PROJECT_DIR/app/build.gradle.kts" ]; then
+          PROJECT_DIR="$(find source-v2.0 -type f -path '*/app/build.gradle.kts' -print -quit | sed 's#/app/build.gradle.kts$##')"
+
+          if [ -z "$PROJECT_DIR" ]; then
             echo "Project files not found"
-            find source-v1.9 -name build.gradle.kts
+            find source-v2.0 -name build.gradle.kts
             exit 1
           fi
+
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Project found: $PROJECT_DIR"
 
       - name: Build APK
         run: |
@@ -60,13 +63,18 @@ jobs:
       - name: Verify APK
         run: |
           APK="$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
-          test -f "$APK"
+
+          if [ ! -f "$APK" ]; then
+            echo "APK file not found"
+            exit 1
+          fi
+
           ls -lh "$APK"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Banaty-v1.9-APK
-          path: source-v1.9/MyProgress-Android-Cloud-Build/MyProgress/app/build/outputs/apk/debug/app-debug.apk
+          name: Banaty-v2.0-APK
+          path: source-v2.0/**/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
