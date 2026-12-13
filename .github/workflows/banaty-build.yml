@@ -1,5 +1,5 @@
 
-name: Build Banaty APK v1.4
+name: Build Banaty APK v1.5
 
 on:
   workflow_dispatch:
@@ -7,7 +7,7 @@ on:
     branches:
       - main
     paths:
-      - 'Banaty-v1.4-source.zip'
+      - 'Banaty-v1.5-source.zip'
       - '.github/workflows/banaty-build.yml'
 
 permissions:
@@ -33,21 +33,28 @@ jobs:
           unzip -q gradle-8.9-bin.zip -d "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/gradle-8.9/bin" >> "$GITHUB_PATH"
 
+      - name: Check source ZIP
+        run: |
+          test -f Banaty-v1.5-source.zip
+          echo "Source ZIP found successfully"
+
       - name: Extract source
         run: |
-          unzip -q Banaty-v1.4-source.zip -d source-v1.4
+          mkdir -p source-v1.5
+          unzip -q Banaty-v1.5-source.zip -d source-v1.5
 
       - name: Locate project
         run: |
-          PROJECT_DIR="source-v1.4/MyProgress-Android-Cloud-Build/MyProgress"
+          PROJECT_DIR="source-v1.5/MyProgress-Android-Cloud-Build/MyProgress"
 
           if [ ! -f "$PROJECT_DIR/app/build.gradle.kts" ]; then
             echo "Project files not found"
-            find source-v1.4 -name build.gradle.kts
+            find source-v1.5 -name build.gradle.kts
             exit 1
           fi
 
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Project found: $PROJECT_DIR"
 
       - name: Build APK
         run: |
@@ -56,12 +63,19 @@ jobs:
 
       - name: Verify APK
         run: |
-          ls -lh "$PROJECT_DIR"/app/build/outputs/apk/debug/*.apk
+          APK="$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
+
+          if [ ! -f "$APK" ]; then
+            echo "APK file not found"
+            exit 1
+          fi
+
+          ls -lh "$APK"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Banaty-v1.4-APK
-          path: source-v1.4/MyProgress-Android-Cloud-Build/MyProgress/app/build/outputs/apk/debug/*.apk
+          name: Banaty-v1.5-APK
+          path: source-v1.5/MyProgress-Android-Cloud-Build/MyProgress/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
