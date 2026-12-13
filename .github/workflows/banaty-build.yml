@@ -1,5 +1,4 @@
-
-name: Build Banaty APK v2.1
+name: Build Banaty APK v2.2
 
 on:
   workflow_dispatch:
@@ -7,8 +6,8 @@ on:
     branches:
       - main
     paths:
-      - "Banaty-v2.1-source.zip"
-      - ".github/workflows/banaty-build.yml"
+      - 'Banaty-v2.2-source.zip'
+      - '.github/workflows/banaty-build.yml'
 
 permissions:
   contents: read
@@ -25,52 +24,41 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: '17'
 
-      - name: Download Gradle 8.9
-        run: |
-          wget -q https://services.gradle.org/distributions/gradle-8.9-bin.zip
-          unzip -q gradle-8.9-bin.zip -d "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/gradle-8.9/bin" >> "$GITHUB_PATH"
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
 
       - name: Check source ZIP
-        run: |
-          test -f Banaty-v2.1-source.zip
-          echo "Source ZIP found successfully"
+        run: test -f Banaty-v2.2-source.zip
 
       - name: Extract source
         run: |
-          mkdir -p source-v2.1
-          unzip -q Banaty-v2.1-source.zip -d source-v2.1
+          mkdir -p source-v2.2
+          unzip -q Banaty-v2.2-source.zip -d source-v2.2
 
-      - name: Locate project
+      - name: Locate Android project
         run: |
-          PROJECT_DIR="$(find source-v2.1 -type f -path '*/app/build.gradle.kts' -print -quit | sed 's#/app/build.gradle.kts$##')"
-
+          PROJECT_DIR="$(find source-v2.2 -type f -path '*/app/build.gradle.kts' -print -quit | sed 's#/app/build.gradle.kts$##')"
           if [ -z "$PROJECT_DIR" ]; then
-            echo "Project files not found"
-            find source-v2.1 -name build.gradle.kts
+            echo 'Android project not found in source ZIP'
             exit 1
           fi
-
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-          echo "Project found: $PROJECT_DIR"
+          echo "Project: $PROJECT_DIR"
 
       - name: Build APK
-        run: |
-          cd "$PROJECT_DIR"
-          gradle clean assembleDebug --stacktrace
+        run: gradle --no-daemon -p "$PROJECT_DIR" clean assembleDebug --stacktrace
 
       - name: Verify APK
-        run: |
-          APK="$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
-          test -f "$APK"
-          ls -lh "$APK"
+        run: test -f "$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Banaty-v2.1-APK
-          path: source-v2.1/**/app/build/outputs/apk/debug/app-debug.apk
+          name: Banaty-v2.2-APK
+          path: source-v2.2/**/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
