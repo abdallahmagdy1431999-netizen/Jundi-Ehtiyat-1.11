@@ -35,7 +35,11 @@ jobs:
 
       - name: Check source ZIP
         run: |
-          test -f Banaty-v1.9-source.zip
+          if [ ! -f "Banaty-v1.9-source.zip" ]; then
+            echo "ERROR: Source ZIP not found"
+            ls -lah
+            exit 1
+          fi
           echo "Source ZIP found successfully"
 
       - name: Extract source
@@ -48,7 +52,8 @@ jobs:
           PROJECT_DIR="source-v1.9/MyProgress-Android-Cloud-Build/MyProgress"
 
           if [ ! -f "$PROJECT_DIR/app/build.gradle.kts" ]; then
-            echo "Project files not found"
+            echo "Project files not found at expected location"
+            echo "Available Gradle files:"
             find source-v1.9 -name build.gradle.kts
             exit 1
           fi
@@ -66,10 +71,11 @@ jobs:
           APK="$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
 
           if [ ! -f "$APK" ]; then
-            echo "APK file not found"
+            echo "ERROR: APK file not found"
             exit 1
           fi
 
+          echo "APK generated successfully:"
           ls -lh "$APK"
 
       - name: Upload APK
