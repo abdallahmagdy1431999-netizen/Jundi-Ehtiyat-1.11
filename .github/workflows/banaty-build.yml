@@ -1,4 +1,3 @@
-```yaml
 name: Build Banaty APK v1.9
 
 on:
@@ -7,8 +6,8 @@ on:
     branches:
       - main
     paths:
-      - 'Banaty-v1.9-source.zip'
-      - '.github/workflows/banaty-build.yml'
+      - "Banaty-v1.9-source.zip"
+      - ".github/workflows/banaty-build.yml"
 
 permissions:
   contents: read
@@ -25,7 +24,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: "17"
 
       - name: Download Gradle 8.9
         run: |
@@ -35,11 +34,7 @@ jobs:
 
       - name: Check source ZIP
         run: |
-          if [ ! -f "Banaty-v1.9-source.zip" ]; then
-            echo "ERROR: Source ZIP not found"
-            ls -lah
-            exit 1
-          fi
+          test -f Banaty-v1.9-source.zip
           echo "Source ZIP found successfully"
 
       - name: Extract source
@@ -50,16 +45,12 @@ jobs:
       - name: Locate project
         run: |
           PROJECT_DIR="source-v1.9/MyProgress-Android-Cloud-Build/MyProgress"
-
           if [ ! -f "$PROJECT_DIR/app/build.gradle.kts" ]; then
-            echo "Project files not found at expected location"
-            echo "Available Gradle files:"
+            echo "Project files not found"
             find source-v1.9 -name build.gradle.kts
             exit 1
           fi
-
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-          echo "Project found: $PROJECT_DIR"
 
       - name: Build APK
         run: |
@@ -69,13 +60,7 @@ jobs:
       - name: Verify APK
         run: |
           APK="$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
-
-          if [ ! -f "$APK" ]; then
-            echo "ERROR: APK file not found"
-            exit 1
-          fi
-
-          echo "APK generated successfully:"
+          test -f "$APK"
           ls -lh "$APK"
 
       - name: Upload APK
@@ -85,4 +70,3 @@ jobs:
           path: source-v1.9/MyProgress-Android-Cloud-Build/MyProgress/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
-```
