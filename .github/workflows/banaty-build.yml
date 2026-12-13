@@ -1,5 +1,5 @@
 
-name: Build Banaty APK v1.5
+name: Build Banaty APK v1.6
 
 on:
   workflow_dispatch:
@@ -7,7 +7,7 @@ on:
     branches:
       - main
     paths:
-      - 'Banaty-v1.5-source.zip'
+      - 'Banaty-v1.6-source.zip'
       - '.github/workflows/banaty-build.yml'
 
 permissions:
@@ -35,21 +35,21 @@ jobs:
 
       - name: Check source ZIP
         run: |
-          test -f Banaty-v1.5-source.zip
+          test -f Banaty-v1.6-source.zip
           echo "Source ZIP found successfully"
 
       - name: Extract source
         run: |
-          mkdir -p source-v1.5
-          unzip -q Banaty-v1.5-source.zip -d source-v1.5
+          mkdir -p source-v1.6
+          unzip -q Banaty-v1.6-source.zip -d source-v1.6
 
       - name: Locate project
         run: |
-          PROJECT_DIR="source-v1.5/MyProgress-Android-Cloud-Build/MyProgress"
+          PROJECT_DIR="source-v1.6/MyProgress-Android-Cloud-Build/MyProgress"
 
           if [ ! -f "$PROJECT_DIR/app/build.gradle.kts" ]; then
             echo "Project files not found"
-            find source-v1.5 -name build.gradle.kts
+            find source-v1.6 -name build.gradle.kts
             exit 1
           fi
 
@@ -75,7 +75,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Banaty-v1.5-APK
-          path: source-v1.5/MyProgress-Android-Cloud-Build/MyProgress/app/build/outputs/apk/debug/app-debug.apk
+          name: Banaty-v1.6-APK
+          path: source-v1.6/MyProgress-Android-Cloud-Build/MyProgress/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
