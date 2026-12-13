@@ -1,4 +1,4 @@
-name: Build Banaty APK v2.3
+name: Build Banaty APK v2.4
 
 on:
   workflow_dispatch:
@@ -6,7 +6,7 @@ on:
     branches:
       - main
     paths:
-      - 'Banaty-v2.3-source.zip'
+      - 'Banaty-v2.4-source.zip'
       - '.github/workflows/banaty-build.yml'
 
 permissions:
@@ -31,34 +31,25 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Check source ZIP
-        run: test -f Banaty-v2.3-source.zip
-
-      - name: Extract source
+      - name: Extract source archive
         run: |
-          mkdir -p source-v2.3
-          unzip -q Banaty-v2.3-source.zip -d source-v2.3
-
-      - name: Locate Android project
-        run: |
-          PROJECT_DIR="$(find source-v2.3 -type f -path '*/app/build.gradle.kts' -print -quit | sed 's#/app/build.gradle.kts$##')"
-          if [ -z "$PROJECT_DIR" ]; then
-            echo 'Android project not found in source ZIP'
-            exit 1
-          fi
+          test -f Banaty-v2.4-source.zip
+          mkdir -p source-v2.4
+          unzip -q Banaty-v2.4-source.zip -d source-v2.4
+          PROJECT_FILE="$(find source-v2.4 -type f -path '*/app/build.gradle.kts' | head -n 1)"
+          test -n "$PROJECT_FILE"
+          PROJECT_DIR="$(dirname "$(dirname "$PROJECT_FILE")")"
+          test -f "$PROJECT_DIR/settings.gradle.kts" -o -f "$PROJECT_DIR/settings.gradle"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-          echo "Project: $PROJECT_DIR"
+          echo "Building project at: $PROJECT_DIR"
 
-      - name: Build APK
+      - name: Build debug APK
         run: gradle --no-daemon -p "$PROJECT_DIR" clean assembleDebug --stacktrace
 
-      - name: Verify APK
-        run: test -f "$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
-
-      - name: Upload APK
+      - name: Upload Banaty APK
         uses: actions/upload-artifact@v4
         with:
-          name: Banaty-v2.3-APK
-          path: source-v2.3/**/app/build/outputs/apk/debug/app-debug.apk
+          name: Banaty-v2.4-APK
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 14
