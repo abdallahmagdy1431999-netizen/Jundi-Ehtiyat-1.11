@@ -1,4 +1,5 @@
-name: Build Banaty APK v2.0
+```yaml
+name: Build Banaty APK v2.1
 
 on:
   workflow_dispatch:
@@ -6,7 +7,7 @@ on:
     branches:
       - main
     paths:
-      - 'Banaty-v2.0-source.zip'
+      - 'Banaty-v2.1-source.zip'
       - '.github/workflows/banaty-build.yml'
 
 permissions:
@@ -34,21 +35,21 @@ jobs:
 
       - name: Check source ZIP
         run: |
-          test -f Banaty-v2.0-source.zip
+          test -f Banaty-v2.1-source.zip
           echo "Source ZIP found successfully"
 
       - name: Extract source
         run: |
-          mkdir -p source-v2.0
-          unzip -q Banaty-v2.0-source.zip -d source-v2.0
+          mkdir -p source-v2.1
+          unzip -q Banaty-v2.1-source.zip -d source-v2.1
 
       - name: Locate project
         run: |
-          PROJECT_DIR="$(find source-v2.0 -type f -path '*/app/build.gradle.kts' -print -quit | sed 's#/app/build.gradle.kts$##')"
+          PROJECT_DIR="$(find source-v2.1 -type f -path '*/app/build.gradle.kts' -print -quit | sed 's#/app/build.gradle.kts$##')"
 
           if [ -z "$PROJECT_DIR" ]; then
             echo "Project files not found"
-            find source-v2.0 -name build.gradle.kts
+            find source-v2.1 -name build.gradle.kts
             exit 1
           fi
 
@@ -74,7 +75,8 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Banaty-v2.0-APK
-          path: source-v2.0/**/app/build/outputs/apk/debug/app-debug.apk
+          name: Banaty-v2.1-APK
+          path: source-v2.1/**/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
+```
