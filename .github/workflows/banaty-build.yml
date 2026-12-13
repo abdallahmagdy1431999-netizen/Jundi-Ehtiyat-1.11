@@ -1,4 +1,4 @@
-```yaml
+
 name: Build Banaty APK v2.1
 
 on:
@@ -7,8 +7,8 @@ on:
     branches:
       - main
     paths:
-      - 'Banaty-v2.1-source.zip'
-      - '.github/workflows/banaty-build.yml'
+      - "Banaty-v2.1-source.zip"
+      - ".github/workflows/banaty-build.yml"
 
 permissions:
   contents: read
@@ -25,7 +25,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: "17"
 
       - name: Download Gradle 8.9
         run: |
@@ -64,12 +64,7 @@ jobs:
       - name: Verify APK
         run: |
           APK="$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
-
-          if [ ! -f "$APK" ]; then
-            echo "APK file not found"
-            exit 1
-          fi
-
+          test -f "$APK"
           ls -lh "$APK"
 
       - name: Upload APK
@@ -79,4 +74,3 @@ jobs:
           path: source-v2.1/**/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
-```
